@@ -28,3 +28,5 @@ dependency-reduced-pom.xml
 **/.mvn/.develocity*
 packaging/cache
 standalone-metastore/packaging/cache
+# Apache Magpie personal layer (per-developer, never committed)
+/.apache-magpie-local/

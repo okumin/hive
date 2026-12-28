@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "extraKnownMarketplaces": {
+    "apache-magpie": {
+      "source": {
+        "source": "github",
+        "repo": "apache/magpie"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "magpie-setup@apache-magpie": true,
+    "magpie-utilities@apache-magpie": true,
+    "magpie-agent-guard@apache-magpie": true,
+    "magpie-vetted-ops@apache-magpie": true,
+    "magpie-security-tools@apache-magpie": true,
+    "magpie-pr-management@apache-magpie": true
+  }
+}

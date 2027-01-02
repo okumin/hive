@@ -1551,8 +1551,16 @@ public class HiveIcebergStorageHandler extends DefaultStorageHandler implements 
         authURI.append(getPathForAuth(locationProperty.get()))
             .append(encodeString("/metadata/dummy.metadata.json"));
       } else {
-        Table table = IcebergTableUtil.getTable(conf, hmsTable);
-        authURI.append(getPathForAuth(TableUtil.metadataFileLocation(table), hmsTable.getSd().getLocation()));
+        // Prefer the location in the given table to loading the table. HMS calls this method while authorizing an
+        // alter_table request. If the request comes from the HiveCatalog embedded in the same HMS, e.g. the REST
+        // catalog, the caller already holds a client of the pool that loading the table would take another client from,
+        // and concurrent commits could wait for each other forever.
+        String tableMetadataLocation =
+            hmsTable.getParameters().get(BaseMetastoreTableOperations.METADATA_LOCATION_PROP);
+        if (tableMetadataLocation == null) {
+          tableMetadataLocation = TableUtil.metadataFileLocation(IcebergTableUtil.getTable(conf, hmsTable));
+        }
+        authURI.append(getPathForAuth(tableMetadataLocation, hmsTable.getSd().getLocation()));
       }
     }
     LOG.debug("Iceberg storage handler authorization URI {}", authURI);

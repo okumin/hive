@@ -1642,6 +1642,24 @@ public class TestHiveIcebergStorageHandlerNoScan {
   }
 
   @Test
+  public void testAuthzURIUsesMetadataLocationOfGivenTable() throws TException, URISyntaxException {
+    // The table does not exist in the catalog, so the URI can only come from the given object
+    org.apache.hadoop.hive.metastore.api.Table hmsTable = new org.apache.hadoop.hive.metastore.api.Table();
+    hmsTable.setDbName("default");
+    hmsTable.setTableName("missing");
+    hmsTable.setSd(new StorageDescriptor());
+    hmsTable.getSd().setLocation("file:/warehouse/missing");
+    hmsTable.putToParameters(BaseMetastoreTableOperations.METADATA_LOCATION_PROP,
+        "file:/warehouse/missing/metadata/00001.metadata.json");
+
+    HiveIcebergStorageHandler storageHandler = new HiveIcebergStorageHandler();
+    storageHandler.setConf(shell.getHiveConf());
+
+    Assert.assertEquals("iceberg://default/missing?snapshot=/warehouse/missing/metadata/00001.metadata.json",
+        HiveConf.EncoderDecoderFactory.URL_ENCODER_DECODER.decode(storageHandler.getURIForAuth(hmsTable).toString()));
+  }
+
+  @Test
   public void testAuthzURIWithAuthEnabledWithMetadataLocationMasked() throws HiveException {
     testAuthzURIWithAuthEnabledWithMetadataLocation(true);
   }

@@ -78,8 +78,10 @@ public class RESTCatalogServer {
 
     MetastoreConf.setClass(conf, ConfVars.HIVE_AUTHORIZATION_MANAGER, MockHiveAuthorizerFactory.class,
         HiveAuthorizerFactory.class);
-    MetastoreConf.setClass(conf, ConfVars.PRE_EVENT_LISTENERS, HiveMetaStoreAuthorizer.class,
-        MetaStorePreEventListener.class);
+    if (MetastoreConf.getVar(conf, ConfVars.PRE_EVENT_LISTENERS).isEmpty()) {
+      MetastoreConf.setClass(conf, ConfVars.PRE_EVENT_LISTENERS, HiveMetaStoreAuthorizer.class,
+          MetaStorePreEventListener.class);
+    }
 
     for (int i = 0; i < MetaStoreTestUtils.RETRY_COUNT; i++) {
       try {
